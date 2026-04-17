@@ -10,6 +10,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'importId and readings are required' }, { status: 400 })
     }
 
+    for (const r of readings) {
+      if (!r || typeof r.timestamp !== 'string' || !r.timestamp) {
+        return NextResponse.json({ error: 'Each reading must have a valid timestamp string' }, { status: 400 })
+      }
+      if (typeof r.value !== 'number' || !isFinite(r.value)) {
+        return NextResponse.json({ error: 'Each reading must have a finite numeric value' }, { status: 400 })
+      }
+      if (isNaN(new Date(r.timestamp).getTime())) {
+        return NextResponse.json({ error: `Invalid timestamp: ${r.timestamp}` }, { status: 400 })
+      }
+    }
+
     const created = await Promise.all(
       readings.map((r: { timestamp: string; value: number }) =>
         db.glucoseReading.create({
