@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model GlucoseReading {
+  id        String   @id @default(cuid())
+  timestamp DateTime
+  value     Float
+  notes     String?
+  source    String   @default("manual")
+  importId  String?
+  import    GlucoseImport? @relation(fields: [importId], references: [id])
+  mealLinks MealGlucoseLink[]
+  createdAt DateTime @default(now())
+}
+
+model GlucoseImport {
+  id               String           @id @default(cuid())
+  imagePath        String
+  rawExtractedData String?
+  status           String           @default("pending")
+  readings         GlucoseReading[]
+  createdAt        DateTime         @default(now())
+}
+
+model Meal {
+  id            String            @id @default(cuid())
+  timestamp     DateTime
+  name          String
+  description   String?
+  carbsG        Float?
+  glycemicIndex Float?
+  notes         String?
+  glucoseLinks  MealGlucoseLink[]
+  createdAt     DateTime          @default(now())
+}
+
+model InsulinDose {
+  id          String   @id @default(cuid())
+  timestamp   DateTime
+  units       Float
+  insulinType String
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model MealGlucoseLink {
+  id               String         @id @default(cuid())
+  meal             Meal           @relation(fields: [mealId], references: [id])
+  mealId           String
+  glucoseReading   GlucoseReading @relation(fields: [glucoseReadingId], references: [id])
+  glucoseReadingId String
+}
+
+model Insight {
+  id                String   @id @default(cuid())
+  timestamp         DateTime @default(now())
+  content           String
+  generatedBy       String   @default("claude")
+  relatedMealIds    String?
+  relatedReadingIds String?
+  createdAt         DateTime @default(now())
+}
