@@ -19,27 +19,33 @@ export default function LogInsulinPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const form = e.currentTarget
-    const data = {
-      timestamp: (form.elements.namedItem('timestamp') as HTMLInputElement).value,
-      units: (form.elements.namedItem('units') as HTMLInputElement).value,
-      insulinType,
-      notes: (form.elements.namedItem('notes') as HTMLTextAreaElement).value,
+    try {
+      const form = e.currentTarget
+      const data = {
+        timestamp: (form.elements.namedItem('timestamp') as HTMLInputElement).value,
+        units: (form.elements.namedItem('units') as HTMLInputElement).value,
+        insulinType,
+        notes: (form.elements.namedItem('notes') as HTMLTextAreaElement).value,
+      }
+      const res = await fetch('/api/insulin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      if (res.ok) {
+        router.push('/')
+      } else {
+        const body = await res.json().catch(() => ({}))
+        setError(body.error || 'Failed to save dose.')
+      }
+    } catch {
+      setError('Network error. Please try again.')
+    } finally {
+      setLoading(false)
     }
-    const res = await fetch('/api/insulin', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-    if (res.ok) {
-      router.push('/')
-    } else {
-      setError('Failed to save dose.')
-    }
-    setLoading(false)
   }
 
-  const now = new Date().toISOString().slice(0, 16)
+  const [defaultTime] = useState(() => new Date().toISOString().slice(0, 16))
 
   return (
     <Card className="max-w-md">
@@ -50,7 +56,7 @@ export default function LogInsulinPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <Label htmlFor="timestamp">Date & Time</Label>
-            <Input id="timestamp" name="timestamp" type="datetime-local" defaultValue={now} required />
+            <Input id="timestamp" name="timestamp" type="datetime-local" defaultValue={defaultTime} required />
           </div>
           <div className="space-y-1">
             <Label htmlFor="units">Units (U)</Label>
