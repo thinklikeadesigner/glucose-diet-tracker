@@ -60,6 +60,7 @@ export default function HistoryPage() {
     setLoading(true)
     try {
       const res = await fetch(`/api/history?from=${from}T00:00:00&to=${to}T23:59:59`)
+      if (!res.ok) throw new Error(`Failed to fetch history: ${res.status}`)
       const data = await res.json()
       setReadings(data.readings)
       setMeals(data.meals)
